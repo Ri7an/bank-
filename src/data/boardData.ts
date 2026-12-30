@@ -1,0 +1,433 @@
+import type { ColorGroup, TileData } from '../types/game';
+
+export const GROUP_COLORS: Record<ColorGroup, { bg: string; border: string; label: string; text?: string }> = {
+  purple: { bg: '#2563eb', border: '#1e40af', label: 'المجموعة الزرقاء الداكنة' },
+  pink: { bg: '#db2777', border: '#9d174d', label: 'المجموعة الوردية الداكنة' },
+  cyan: { bg: '#0891b2', border: '#155e75', label: 'المجموعة السماوية' },
+  lime: { bg: '#65a30d', border: '#3f6212', label: 'المجموعة الزيتونية' },
+  slate: { bg: '#334155', border: '#0f172a', label: 'المجموعة الرمادية' },
+  green: { bg: '#15803d', border: '#14532d', label: 'المجموعة الخضراء' },
+  blue: { bg: '#1d4ed8', border: '#1e3a8a', label: 'المجموعة الزرقاء' },
+  white: { bg: '#f8fafc', border: '#64748b', label: 'المجموعة البيضاء (الأقصر)', text: '#1a1611' },
+  orange: { bg: '#ea580c', border: '#9a3412', label: 'المجموعة البرتقالية' },
+  red: { bg: '#dc2626', border: '#991b1b', label: 'المجموعة الحمراء' },
+};
+
+function makeRents(price: number): [number, number, number, number, number, number] {
+  const base = Math.max(10, Math.round(price * 0.1));
+  return [
+    base,
+    Math.round(base * 4),
+    Math.round(base * 10),
+    Math.round(base * 22),
+    Math.round(base * 34),
+    Math.round(base * 48),
+  ];
+}
+
+function makeHouseCost(price: number): number {
+  if (price <= 120) return 50;
+  if (price <= 220) return 100;
+  if (price <= 300) return 150;
+  return 200;
+}
+
+/**
+ * 34-tile classic Egyptian Bank El-Haz board (11 cols x 8 rows)
+ * Play order: Clockwise starting from Bottom-Left (row 7, col 0)
+ * -> Up Left column (6 tiles) -> Right Top row (9 tiles) -> Down Right column (6 tiles) -> Left Bottom row (9 tiles).
+ */
+export const BOARD_TILES: TileData[] = [
+  // === 0: Bottom-Left Corner (START) ===
+  {
+    id: 0,
+    name: 'نقطة البداية',
+    type: 'start',
+    row: 7,
+    col: 0,
+    side: 'corner',
+  },
+
+  // === 1..6: Left Column (Bottom to Top) ===
+  {
+    id: 1,
+    name: 'القدس',
+    type: 'property',
+    price: 300,
+    group: 'purple',
+    houseCost: makeHouseCost(300),
+    rents: makeRents(300),
+    row: 6,
+    col: 0,
+    side: 'left',
+  },
+  {
+    id: 2,
+    name: 'غزة',
+    type: 'property',
+    price: 150,
+    group: 'purple',
+    houseCost: makeHouseCost(150),
+    rents: makeRents(150),
+    row: 5,
+    col: 0,
+    side: 'left',
+  },
+  {
+    id: 3,
+    name: 'محاكمة',
+    type: 'court',
+    row: 4,
+    col: 0,
+    side: 'left',
+  },
+  {
+    id: 4,
+    name: 'بيروت',
+    type: 'property',
+    price: 200,
+    group: 'pink',
+    houseCost: makeHouseCost(200),
+    rents: makeRents(200),
+    row: 3,
+    col: 0,
+    side: 'left',
+  },
+  {
+    id: 5,
+    name: 'الرياض',
+    type: 'property',
+    price: 250,
+    group: 'pink',
+    houseCost: makeHouseCost(250),
+    rents: makeRents(250),
+    row: 2,
+    col: 0,
+    side: 'left',
+  },
+  {
+    id: 6,
+    name: 'بغداد',
+    type: 'property',
+    price: 250,
+    group: 'pink',
+    houseCost: makeHouseCost(250),
+    rents: makeRents(250),
+    row: 1,
+    col: 0,
+    side: 'left',
+  },
+
+  // === 7: Top-Left Corner (نادي الحظ) ===
+  {
+    id: 7,
+    name: 'نادي الحظ',
+    type: 'rest',
+    row: 0,
+    col: 0,
+    side: 'corner',
+  },
+
+  // === 8..16: Top Row (Left to Right) ===
+  {
+    id: 8,
+    name: 'بنغازي',
+    type: 'property',
+    price: 150,
+    group: 'lime',
+    houseCost: makeHouseCost(150),
+    rents: makeRents(150),
+    row: 0,
+    col: 1,
+    side: 'top',
+  },
+  {
+    id: 9,
+    name: 'عدن',
+    type: 'property',
+    price: 100,
+    group: 'lime',
+    houseCost: makeHouseCost(100),
+    rents: makeRents(100),
+    row: 0,
+    col: 2,
+    side: 'top',
+  },
+  {
+    id: 10,
+    name: 'محاكمة',
+    type: 'court',
+    row: 0,
+    col: 3,
+    side: 'top',
+  },
+  {
+    id: 11,
+    name: 'البحرين',
+    type: 'property',
+    price: 90,
+    group: 'lime',
+    houseCost: makeHouseCost(90),
+    rents: makeRents(90),
+    row: 0,
+    col: 4,
+    side: 'top',
+  },
+  {
+    id: 12,
+    name: 'حظك',
+    type: 'luck',
+    row: 0,
+    col: 5,
+    side: 'top',
+  },
+  {
+    id: 13,
+    name: 'الدار البيضاء',
+    type: 'property',
+    price: 250,
+    group: 'cyan',
+    houseCost: makeHouseCost(250),
+    rents: makeRents(250),
+    row: 0,
+    col: 6,
+    side: 'top',
+  },
+  {
+    id: 14,
+    name: 'تونس',
+    type: 'property',
+    price: 200,
+    group: 'cyan',
+    houseCost: makeHouseCost(200),
+    rents: makeRents(200),
+    row: 0,
+    col: 7,
+    side: 'top',
+  },
+  {
+    id: 15,
+    name: 'محطة البنزين',
+    type: 'station',
+    price: 150,
+    rents: [40, 80, 120, 160, 200, 240],
+    row: 0,
+    col: 8,
+    side: 'top',
+  },
+  {
+    id: 16,
+    name: 'الجزائر',
+    type: 'property',
+    price: 300,
+    group: 'cyan',
+    houseCost: makeHouseCost(300),
+    rents: makeRents(300),
+    row: 0,
+    col: 9,
+    side: 'top',
+  },
+
+  // === 17: Top-Right Corner (EXPRESS BUS) ===
+  {
+    id: 17,
+    name: 'الأتوبيس السريع',
+    type: 'express_bus',
+    row: 0,
+    col: 10,
+    side: 'corner',
+  },
+
+  // === 18..23: Right Column (Top to Bottom) ===
+  {
+    id: 18,
+    name: 'الإسكندرية',
+    type: 'property',
+    price: 325,
+    group: 'slate',
+    houseCost: makeHouseCost(325),
+    rents: makeRents(325),
+    row: 1,
+    col: 10,
+    side: 'right',
+  },
+  {
+    id: 19,
+    name: 'حلب',
+    type: 'property',
+    price: 200,
+    group: 'slate',
+    houseCost: makeHouseCost(200),
+    rents: makeRents(200),
+    row: 2,
+    col: 10,
+    side: 'right',
+  },
+  {
+    id: 20,
+    name: 'محاكمة',
+    type: 'court',
+    row: 3,
+    col: 10,
+    side: 'right',
+  },
+  {
+    id: 21,
+    name: 'أسوان',
+    type: 'property',
+    price: 200,
+    group: 'green',
+    houseCost: makeHouseCost(200),
+    rents: makeRents(200),
+    row: 4,
+    col: 10,
+    side: 'right',
+  },
+  {
+    id: 22,
+    name: 'دمشق',
+    type: 'property',
+    price: 250,
+    group: 'green',
+    houseCost: makeHouseCost(250),
+    rents: makeRents(250),
+    row: 5,
+    col: 10,
+    side: 'right',
+  },
+  {
+    id: 23,
+    name: 'القاهرة',
+    type: 'property',
+    price: 350,
+    group: 'green',
+    houseCost: makeHouseCost(350),
+    rents: makeRents(350),
+    row: 6,
+    col: 10,
+    side: 'right',
+  },
+
+  // === 24: Bottom-Right Corner (PRISON) ===
+  {
+    id: 24,
+    name: 'السجن',
+    type: 'prison',
+    row: 7,
+    col: 10,
+    side: 'corner',
+  },
+
+  // === 25..33: Bottom Row (Right to Left) ===
+  {
+    id: 25,
+    name: 'الخرطوم',
+    type: 'property',
+    price: 200,
+    group: 'blue',
+    houseCost: makeHouseCost(200),
+    rents: makeRents(200),
+    row: 7,
+    col: 9,
+    side: 'bottom',
+  },
+  {
+    id: 26,
+    name: 'عمان',
+    type: 'property',
+    price: 250,
+    group: 'blue',
+    houseCost: makeHouseCost(250),
+    rents: makeRents(250),
+    row: 7,
+    col: 8,
+    side: 'bottom',
+  },
+  {
+    id: 27,
+    name: 'الأقصر',
+    type: 'property',
+    price: 300,
+    group: 'white',
+    houseCost: makeHouseCost(300),
+    rents: makeRents(300),
+    row: 7,
+    col: 7,
+    side: 'bottom',
+  },
+  {
+    id: 28,
+    name: 'بورسعيد',
+    type: 'property',
+    price: 250,
+    group: 'blue',
+    houseCost: makeHouseCost(250),
+    rents: makeRents(250),
+    row: 7,
+    col: 6,
+    side: 'bottom',
+  },
+  {
+    id: 29,
+    name: 'حظك',
+    type: 'luck',
+    row: 7,
+    col: 5,
+    side: 'bottom',
+  },
+  {
+    id: 30,
+    name: 'صنعاء',
+    type: 'property',
+    price: 250,
+    group: 'red',
+    houseCost: makeHouseCost(250),
+    rents: makeRents(250),
+    row: 7,
+    col: 4,
+    side: 'bottom',
+  },
+  {
+    id: 31,
+    name: 'محاكمة',
+    type: 'court',
+    row: 7,
+    col: 3,
+    side: 'bottom',
+  },
+  {
+    id: 32,
+    name: 'الكويت',
+    type: 'property',
+    price: 250,
+    group: 'red',
+    houseCost: makeHouseCost(250),
+    rents: makeRents(250),
+    row: 7,
+    col: 2,
+    side: 'bottom',
+  },
+  {
+    id: 33,
+    name: 'قطر',
+    type: 'property',
+    price: 150,
+    group: 'red',
+    houseCost: makeHouseCost(150),
+    rents: makeRents(150),
+    row: 7,
+    col: 1,
+    side: 'bottom',
+  },
+];
+
+export const TOTAL_TILES = BOARD_TILES.length; // 34
+export const START_SALARY = 200;
+export const PRISON_TILE_ID = 24;
+export const START_TILE_ID = 0;
+export const BAIL_AMOUNT = 50;
+export const EXPRESS_BUS_FARE = 50;
+
+export function getGroupTiles(group: ColorGroup): TileData[] {
+  return BOARD_TILES.filter((t) => t.group === group);
+}
