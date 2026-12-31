@@ -215,11 +215,32 @@ export const BuyPropertyModal: React.FC<{
     <ModalBackdrop>
       <div
         style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 6,
+          background: player.color,
+          color: '#fff',
+          padding: '5px 10px',
+          borderRadius: 10,
           border: '2px solid #2c2419',
+          fontSize: 13,
+          fontWeight: 900,
+          marginBottom: 10,
+        }}
+      >
+        <span>{player.tokenIcon}</span>
+        <span>عرض شراء لـ {player.name} (رصيدك: {player.money} ج)</span>
+      </div>
+
+      <div
+        style={{
+          border: `3px solid ${player.color}`,
           borderRadius: 12,
           overflow: 'hidden',
           background: '#fffdf5',
           marginBottom: 14,
+          boxShadow: `0 6px 16px ${player.color}33`,
         }}
       >
         <div
