@@ -155,8 +155,8 @@ export const BOARD_TILES: TileData[] = [
   },
   {
     id: 10,
-    name: 'محاكمة',
-    type: 'court',
+    name: 'ضرائب',
+    type: 'tax',
     row: 0,
     col: 3,
     side: 'top',
@@ -389,8 +389,8 @@ export const BOARD_TILES: TileData[] = [
   },
   {
     id: 31,
-    name: 'محاكمة',
-    type: 'court',
+    name: 'ضرائب',
+    type: 'tax',
     row: 7,
     col: 3,
     side: 'bottom',

@@ -3,6 +3,7 @@ export type TileType =
   | 'property'
   | 'luck'
   | 'court'
+  | 'tax'
   | 'station'
   | 'prison'
   | 'express_bus'

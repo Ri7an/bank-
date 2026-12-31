@@ -221,10 +221,31 @@ export function resolveLanding(state: GameState, tileId: number): GameState {
   }
 
   if (tile.type === 'express_bus') {
+    const candidates = BOARD_TILES.filter((t) => t.type !== 'express_bus' && t.type !== 'prison');
+    const dest = candidates[Math.floor(Math.random() * candidates.length)];
+    const passedStart = dest.id < current.position;
+    if (passedStart) {
+      current.money += START_SALARY;
+      logs = addLog(logs, `${current.name} عدى على البداية وقبض ${START_SALARY} جنيه!`, 'money');
+    }
+    current.position = dest.id;
+    logs = addLog(
+      logs,
+      `🚌 الأتوبيس السريع طار بـ ${current.name} عشوائياً إلى ${dest.name}!`,
+      'info'
+    );
+    return resolveLanding({ ...state, players, logs }, dest.id);
+  }
+
+  if (tile.type === 'tax') {
+    const taxAmount = (Math.floor(Math.random() * 16) + 5) * 10; // 50..200 جنيه
+    const nextState = chargePlayer(state, current.id, taxAmount, null, 'ضرائب');
+    if (nextState.phase === 'awaiting_debt_resolution') {
+      return nextState;
+    }
     return {
-      ...state,
-      phase: 'awaiting_bus_choice',
-      logs: addLog(logs, `${current.name} وصل للأتوبيس السريع!`, 'info'),
+      ...nextState,
+      phase: 'turn_end',
     };
   }
 

@@ -190,10 +190,16 @@ export function App() {
         mover.position = nextPos;
 
         if (done) {
+          const landedTile = BOARD_TILES[nextPos];
           const landed = resolveLanding({ ...prev, players, logs }, nextPos);
           if (landed.phase === 'awaiting_card') sound.playCard();
-          if (landed.phase === 'awaiting_bus_choice') {
-            triggerBanner('bus', '🚌💨 طيراااان! الأتوبيس السريع!');
+          if (landedTile.type === 'express_bus') {
+            const destTile = BOARD_TILES[landed.players[landed.currentPlayerIndex].position];
+            triggerBanner('bus', `🚌💨 الأتوبيس السريع طار بيك لـ ${destTile.name}!`);
+          }
+          if (landedTile.type === 'tax') {
+            sound.playPay();
+            triggerBanner('prison', '💸 ضرائب عشوائية!');
           }
           if (landed.players[landed.currentPlayerIndex].inPrison) {
             sound.playPrison();

@@ -151,6 +151,14 @@ const SpecialTileArtwork: React.FC<{ type: TileData['type'] }> = ({ type }) => {
           <rect x="8" y="22" width="12" height="3" rx="1" fill="#78350f" />
         </svg>
       );
+    case 'tax':
+      return (
+        <svg width="26" height="24" viewBox="0 0 28 26">
+          <rect x="4" y="5" width="20" height="16" rx="3" fill="#fef3c7" stroke="#78350f" strokeWidth="1.6" />
+          <circle cx="14" cy="13" r="4.5" fill="#f59e0b" stroke="#78350f" strokeWidth="1.2" />
+          <text x="14" y="16" textAnchor="middle" fill="#78350f" fontSize="8" fontWeight="900">$</text>
+        </svg>
+      );
     case 'station':
       return (
         <svg width="24" height="24" viewBox="0 0 28 28">
@@ -313,6 +321,7 @@ const TileCell: React.FC<{
   if (prop?.mortgaged) bg = 'linear-gradient(180deg, #dcd9cf 0%, #c8c4b8 100%)';
   else if (tile.type === 'luck') bg = 'linear-gradient(160deg, #56c449 0%, #3a9a2f 100%)';
   else if (tile.type === 'court') bg = 'linear-gradient(160deg, #ef7e8c 0%, #d45464 100%)';
+  else if (tile.type === 'tax') bg = 'linear-gradient(160deg, #fb923c 0%, #ea580c 100%)';
   else if (tile.type === 'station') bg = 'linear-gradient(160deg, #fde84e 0%, #e7c81e 100%)';
   else if (tile.type === 'prison') bg = 'linear-gradient(160deg, #7cc0eb 0%, #5098c9 100%)';
   else if (tile.type === 'rest') bg = 'linear-gradient(160deg, #74c452 0%, #509a33 100%)';

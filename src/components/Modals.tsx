@@ -817,10 +817,11 @@ export const TileInfoModal: React.FC<{
             <p style={{ textAlign: 'center', fontWeight: 700, fontSize: 14, color: '#334155', margin: '14px 0' }}>
               {tile.type === 'start' && 'عند المرور أو الوقوف هنا تقبض 200 جنيه من البنك.'}
               {tile.type === 'prison' && 'الوقوف هنا يدخلك السجن (كفالة 50 جنيه أو رمي دوبل).'}
-              {tile.type === 'express_bus' && 'الأتوبيس السريع: ادفع 50 جنيه وانتقل لأي خانة!'}
+              {tile.type === 'express_bus' && 'الأتوبيس السريع: يطير بيك عشوائياً لأي مكان على الخريطة!'}
               {tile.type === 'rest' && 'نادي الحظ — استراحة مجانية واستعد للدور الجاي.'}
               {tile.type === 'luck' && 'اسحب كارت حظك اليوم!'}
               {tile.type === 'court' && 'اسحب كارت محاكمة!'}
+              {tile.type === 'tax' && 'ضرائب! بتدفع مبلغ عشوائي من 50 إلى 200 جنيه للبنك.'}
             </p>
           )}
         </div>
