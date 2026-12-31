@@ -179,11 +179,18 @@ export function chargePlayer(
       const creditor = players.find((p) => p.id === creditorId);
       if (creditor) creditor.money += amount;
     }
-    return {
+    const nextState: GameState = {
       ...state,
       players,
       logs: addLog(state.logs, `${payer.name} دفع ${amount} جنيه (${reason}).`, 'money'),
     };
+    if (payer.money === 0 && getMaxLiquidationValue(nextState, payer.id) === 0) {
+      return declareBankruptcy({
+        ...nextState,
+        pendingDebt: { amount: 0, creditorId, reason },
+      });
+    }
+    return nextState;
   }
 
   const maxPossible = payer.money + getMaxLiquidationValue(state, payer.id);
