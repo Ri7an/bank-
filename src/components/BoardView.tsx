@@ -11,6 +11,7 @@ interface BoardViewProps {
   rolling: boolean;
   phase: TurnPhase;
   bailAmount: number;
+  clubPot: number;
   pendingDebt: { amount: number; reason: string } | null;
   onTileClick: (tile: TileData) => void;
   onRollDice: () => void;
@@ -228,8 +229,9 @@ const TileCell: React.FC<{
   playersHere: Player[];
   currentPlayerId: string;
   isMoving: boolean;
+  clubPot: number;
   onClick: () => void;
-}> = ({ tile, prop, owner, playersHere, currentPlayerId, isMoving, onClick }) => {
+}> = ({ tile, prop, owner, playersHere, currentPlayerId, isMoving, clubPot, onClick }) => {
   const groupInfo = tile.group ? GROUP_COLORS[tile.group] : null;
   const isCorner = tile.side === 'corner';
   const isProperty = tile.type === 'property';
@@ -414,6 +416,12 @@ const TileCell: React.FC<{
           </span>
         )}
 
+        {tile.type === 'rest' && (
+          <span style={{ fontSize: 10.5, fontWeight: 700, color: '#15803d' }}>
+            الحصالة: {clubPot} ج
+          </span>
+        )}
+
         {tile.type === 'station' && tile.price && (
           <span style={{ fontSize: 12, fontWeight: 700, color: '#3a2514' }}>
             {owner ? owner.name : `${tile.price} ج`}
@@ -489,6 +497,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
   rolling,
   phase,
   bailAmount,
+  clubPot,
   pendingDebt,
   onTileClick,
   onRollDice,
@@ -825,6 +834,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
             playersHere={playersHere}
             currentPlayerId={currentPlayer.id}
             isMoving={phase === 'moving'}
+            clubPot={clubPot}
             onClick={() => onTileClick(tile)}
           />
         );

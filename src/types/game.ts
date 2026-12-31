@@ -127,4 +127,5 @@ export interface GameState {
   winnerId: string | null;
   turnNumber: number;
   seasonEvent: SeasonEvent | null;
+  clubPot: number;
 }

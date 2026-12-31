@@ -213,28 +213,14 @@ export function App() {
 
         if (nextPos === 0) {
           mover.laps = (mover.laps ?? 0) + 1;
-          const isLapBonus = mover.laps > 0 && mover.laps % 3 === 0;
-          const bonus = isLapBonus ? 150 : 0;
-          mover.money += START_SALARY + bonus;
+          mover.money += START_SALARY;
           sound.playCash();
-          if (isLapBonus) {
-            triggerBanner(
-              'start',
-              `🏆 ${mover.name} كمل ${mover.laps} لفات! +${START_SALARY + bonus} جنيه`
-            );
-            logs = addLog(
-              logs,
-              `🏆 ${mover.name} كمل ${mover.laps} لفات وقبض ${START_SALARY} + بونص ${bonus} جنيه!`,
-              'success'
-            );
-          } else {
-            triggerBanner('start', `💵 +${START_SALARY} جنيه! ${mover.name} عدّى على البداية`);
-            logs = addLog(
-              logs,
-              `${mover.name} عدى على البداية (لفة ${mover.laps}) وقبض ${START_SALARY} جنيه!`,
-              'money'
-            );
-          }
+          triggerBanner('start', `💵 +${START_SALARY} جنيه! ${mover.name} (لفة ${mover.laps})`);
+          logs = addLog(
+            logs,
+            `${mover.name} عدى على البداية (لفة ${mover.laps}) وقبض ${START_SALARY} جنيه!`,
+            'money'
+          );
         }
         mover.position = nextPos;
 
@@ -251,8 +237,13 @@ export function App() {
             triggerBanner('prison', '💸 ضرائب عشوائية!');
           }
           if (landedTile.type === 'rest') {
-            sound.playPay();
-            triggerBanner('prison', '🌳 نادي الحظ: رسوم 50 جنيه!');
+            if ((prev.clubPot ?? 0) > 0 && (landed.clubPot ?? 0) === 0) {
+              sound.playCash();
+              triggerBanner('start', `🎉 مبروك! كسبت حصالة نادي الحظ!`);
+            } else {
+              sound.playPay();
+              triggerBanner('prison', '🌳 نادي الحظ: +50 ج للحصالة!');
+            }
           }
           if (landed.players[landed.currentPlayerIndex].inPrison) {
             sound.playPrison();
@@ -521,6 +512,7 @@ export function App() {
         rolling={rolling}
         phase={gameState.phase}
         bailAmount={BAIL_AMOUNT}
+        clubPot={gameState.clubPot ?? 0}
         pendingDebt={gameState.pendingDebt}
         onTileClick={(tile) => setSelectedTile(tile)}
         onRollDice={handleRollDice}

@@ -105,6 +105,7 @@ export function createInitialState(
     winnerId: null,
     turnNumber: 1,
     seasonEvent: null,
+    clubPot: 0,
   };
 }
 
@@ -229,12 +230,29 @@ export function resolveLanding(state: GameState, tileId: number): GameState {
   }
 
   if (tile.type === 'rest') {
+    const pot = state.clubPot ?? 0;
+    if (current.laps > 0 && current.laps % 3 === 0 && pot > 0) {
+      current.money += pot;
+      return {
+        ...state,
+        players,
+        clubPot: 0,
+        phase: 'turn_end',
+        logs: addLog(
+          logs,
+          `🎉 ${current.name} (لفة ${current.laps}) كسب حصالة نادي الحظ كلها: +${pot} جنيه!`,
+          'success'
+        ),
+      };
+    }
     const nextState = chargePlayer(state, current.id, 50, null, 'رسوم دخول نادي الحظ');
+    const updatedPot = pot + 50;
     if (nextState.phase === 'awaiting_debt_resolution') {
-      return nextState;
+      return { ...nextState, clubPot: updatedPot };
     }
     return {
       ...nextState,
+      clubPot: updatedPot,
       phase: 'turn_end',
     };
   }
