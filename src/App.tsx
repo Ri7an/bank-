@@ -278,7 +278,7 @@ export function App() {
             sound.playCash();
           } else {
             p.prisonTurns += 1;
-            if (p.prisonTurns >= 2) {
+            if (p.prisonTurns >= 3) {
               p.inPrison = false;
               p.prisonTurns = 0;
               logs = addLog(logs, `${p.name} خلص دورين في السجن وخرج أوتوماتيك!`, 'info');
@@ -290,7 +290,7 @@ export function App() {
                 players,
                 dice: [d1, d2],
                 phase: 'turn_end',
-                logs: addLog(logs, `${p.name} لسه في السجن (دور ${p.prisonTurns}/2).`, 'danger'),
+                logs: addLog(logs, `${p.name} لسه في السجن (تخطي ${p.prisonTurns}/2).`, 'danger'),
               };
             }
           }
