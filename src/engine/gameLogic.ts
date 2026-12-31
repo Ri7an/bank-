@@ -467,7 +467,7 @@ export function useExpressBus(state: GameState, targetTileId: number | null): Ga
   if (current.money < EXPRESS_BUS_FARE) return state;
 
   current.money -= EXPRESS_BUS_FARE;
-  const passedStart = targetTileId <= current.position && targetTileId !== 8;
+  const passedStart = targetTileId < current.position;
   if (passedStart) {
     current.money += START_SALARY;
   }

@@ -51,8 +51,9 @@ export function App() {
   const [showLogs, setShowLogs] = useState(false);
   const [selectedTile, setSelectedTile] = useState<TileData | null>(null);
   const [bannerEvent, setBannerEvent] = useState<{
-    type: 'prison' | 'bus' | 'start';
+    type: 'prison' | 'bus' | 'start' | 'turn';
     text: string;
+    color?: string;
   } | null>(null);
   const stepsLeftRef = useRef(0);
   const prevMoneyRef = useRef<Record<string, number>>({});
@@ -105,9 +106,13 @@ export function App() {
     }
   }, [gameState]);
 
-  const triggerBanner = (type: 'prison' | 'bus' | 'start', text: string) => {
-    setBannerEvent({ type, text });
-    setTimeout(() => setBannerEvent(null), 1900);
+  const triggerBanner = (
+    type: 'prison' | 'bus' | 'start' | 'turn',
+    text: string,
+    color?: string
+  ) => {
+    setBannerEvent({ type, text, color });
+    setTimeout(() => setBannerEvent(null), 1700);
   };
 
   useEffect(() => {
@@ -460,7 +465,17 @@ export function App() {
         pendingDebt={gameState.pendingDebt}
         onTileClick={(tile) => setSelectedTile(tile)}
         onRollDice={handleRollDice}
-        onEndTurn={() => setGameState(advanceTurn(gameState))}
+        onEndTurn={() => {
+          const next = advanceTurn(gameState);
+          const nextPlayer = next.players[next.currentPlayerIndex];
+          const samePlayer = next.currentPlayerIndex === gameState.currentPlayerIndex;
+          if (samePlayer) {
+            triggerBanner('turn', `🎲 دوبل! العب تاني يا ${nextPlayer.name}`, nextPlayer.color);
+          } else {
+            triggerBanner('turn', `👤 دور ${nextPlayer.name} دلوقتي!`, nextPlayer.color);
+          }
+          setGameState(next);
+        }}
         onPayBail={() => {
           sound.playPay();
           setGameState(payBail(gameState));
@@ -654,6 +669,8 @@ export function App() {
                   ? 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)'
                   : bannerEvent.type === 'bus'
                   ? 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'
+                  : bannerEvent.type === 'turn' && bannerEvent.color
+                  ? bannerEvent.color
                   : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
               color: '#ffffff',
               border: '3px solid #ffffff',
