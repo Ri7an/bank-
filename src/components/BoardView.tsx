@@ -83,7 +83,7 @@ const Token3D: React.FC<{ player: Player; isCurrent: boolean; isMoving: boolean 
         <path
           d="M5 17 L8 10 Q10 7 15 7 L22 7 Q26 7 28 11 L32 14 Q34 15 34 18 L34 21 Q34 23 31 23 L6 23 Q3 23 3 20 Z"
           fill={player.color}
-          stroke="#111827"
+          stroke="#2b1b0e"
           strokeWidth="1.6"
         />
         <path
@@ -93,7 +93,7 @@ const Token3D: React.FC<{ player: Player; isCurrent: boolean; isMoving: boolean 
         <path
           d="M11 11.5 L15 9.5 L22 9.5 L25 11.5 L25 14 L10 14 Z"
           fill="#e0f2fe"
-          stroke="#111827"
+          stroke="#2b1b0e"
           strokeWidth="0.9"
         />
         <circle cx="32.5" cy="17.5" r="1.8" fill="#fef08a" />
@@ -117,90 +117,109 @@ const HouseIcon: React.FC<{ isHotel?: boolean }> = ({ isHotel }) => (
         : 'linear-gradient(145deg, #4ade80 0%, #15803d 100%)',
       border: '1px solid #fff',
       borderRadius: isHotel ? '3px 3px 1.5px 1.5px' : '2px 2px 1px 1px',
-      boxShadow: '0 2px 0 rgba(0,0,0,0.45)',
+      boxShadow: '0 2px 0 rgba(0,0,0,0.4)',
     }}
   />
 );
 
-/** Crisp illustrated SVG artwork for special tiles & corners */
+/** Classic cream-and-brown SVG artwork matching the uploaded board design */
 const SpecialTileArtwork: React.FC<{ type: TileData['type'] }> = ({ type }) => {
   switch (type) {
     case 'start':
       return (
-        <svg width="36" height="22" viewBox="0 0 40 24">
-          <polygon points="20,1 39,13 28,13 28,23 12,23 12,13 1,13" fill="#dc2626" stroke="#1e1e1e" strokeWidth="1.5" />
+        <svg width="36" height="18" viewBox="0 0 42 20">
+          <polygon points="2,10 16,2 16,7 40,7 40,13 16,13 16,18" fill="#b91c1c" stroke="#3a2514" strokeWidth="1.2" />
         </svg>
       );
     case 'luck':
       return (
-        <svg width="28" height="24" viewBox="0 0 32 26">
-          <rect x="2" y="4" width="13" height="13" rx="3" fill="#fff" stroke="#1e1e1e" strokeWidth="1.5" transform="rotate(-10 8 10)" />
-          <circle cx="8" cy="10" r="1.6" fill="#dc2626" />
-          <rect x="15" y="8" width="13" height="13" rx="3" fill="#fff" stroke="#1e1e1e" strokeWidth="1.5" transform="rotate(8 21 14)" />
-          <circle cx="19" cy="12" r="1.4" fill="#1e1e1e" />
-          <circle cx="24" cy="17" r="1.4" fill="#1e1e1e" />
+        <svg width="26" height="22" viewBox="0 0 32 26">
+          <rect x="2" y="4" width="13" height="13" rx="3" fill="#fff8e1" stroke="#3a2514" strokeWidth="1.5" transform="rotate(-10 8 10)" />
+          <circle cx="8" cy="10" r="1.6" fill="#9e2a1c" />
+          <rect x="15" y="8" width="13" height="13" rx="3" fill="#fff8e1" stroke="#3a2514" strokeWidth="1.5" transform="rotate(8 21 14)" />
+          <circle cx="19" cy="12" r="1.4" fill="#3a2514" />
+          <circle cx="24" cy="17" r="1.4" fill="#3a2514" />
         </svg>
       );
     case 'court':
       return (
-        <svg width="26" height="24" viewBox="0 0 28 26">
-          <line x1="14" y1="3" x2="14" y2="23" stroke="#78350f" strokeWidth="2" />
-          <line x1="5" y1="7" x2="23" y2="7" stroke="#78350f" strokeWidth="2" />
-          <path d="M5 7 L2 15 L8 15 Z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" />
-          <path d="M23 7 L20 15 L26 15 Z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" />
-          <rect x="8" y="22" width="12" height="3" rx="1" fill="#78350f" />
+        <svg width="26" height="22" viewBox="0 0 28 26">
+          <line x1="14" y1="3" x2="14" y2="23" stroke="#5c3a1e" strokeWidth="2" />
+          <line x1="5" y1="7" x2="23" y2="7" stroke="#5c3a1e" strokeWidth="2" />
+          <path d="M5 7 L2 15 L8 15 Z" fill="#d97706" stroke="#5c3a1e" strokeWidth="1.2" />
+          <path d="M23 7 L20 15 L26 15 Z" fill="#d97706" stroke="#5c3a1e" strokeWidth="1.2" />
+          <rect x="8" y="22" width="12" height="3" rx="1" fill="#5c3a1e" />
         </svg>
       );
     case 'tax':
       return (
-        <svg width="26" height="24" viewBox="0 0 28 26">
-          <rect x="4" y="5" width="20" height="16" rx="3" fill="#fef3c7" stroke="#78350f" strokeWidth="1.6" />
-          <circle cx="14" cy="13" r="4.5" fill="#f59e0b" stroke="#78350f" strokeWidth="1.2" />
-          <text x="14" y="16" textAnchor="middle" fill="#78350f" fontSize="8" fontWeight="900">$</text>
-        </svg>
+        <span style={{ fontSize: 20, fontWeight: 900, color: '#3a2514', lineHeight: 1 }}>£</span>
       );
     case 'station':
       return (
-        <svg width="24" height="24" viewBox="0 0 28 28">
-          <rect x="6" y="5" width="13" height="19" rx="2" fill="#dc2626" stroke="#1e1e1e" strokeWidth="1.5" />
-          <rect x="8" y="8" width="9" height="5" fill="#fef08a" stroke="#1e1e1e" strokeWidth="1" />
-          <path d="M19 10 L23 10 L23 20 Q23 22 21 22" fill="none" stroke="#1e1e1e" strokeWidth="2" />
+        <svg width="24" height="22" viewBox="0 0 28 28">
+          <rect x="6" y="5" width="13" height="19" rx="2" fill="#9e2a1c" stroke="#3a2514" strokeWidth="1.5" />
+          <rect x="8" y="8" width="9" height="5" fill="#fef08a" stroke="#3a2514" strokeWidth="1" />
+          <path d="M19 10 L23 10 L23 20 Q23 22 21 22" fill="none" stroke="#3a2514" strokeWidth="2" />
         </svg>
       );
     case 'prison':
       return (
-        <svg width="32" height="24" viewBox="0 0 34 26">
-          <rect x="3" y="2" width="28" height="22" rx="2" fill="#e2e8f0" stroke="#1e1e1e" strokeWidth="1.6" />
-          <line x1="10" y1="2" x2="10" y2="24" stroke="#334155" strokeWidth="2" />
-          <line x1="17" y1="2" x2="17" y2="24" stroke="#334155" strokeWidth="2" />
-          <line x1="24" y1="2" x2="24" y2="24" stroke="#334155" strokeWidth="2" />
-          <circle cx="17" cy="13" r="4" fill="#f59e0b" stroke="#1e1e1e" strokeWidth="1.2" />
+        <svg width="30" height="22" viewBox="0 0 34 26">
+          <rect x="3" y="2" width="28" height="22" rx="2" fill="#ea580c" stroke="#3a2514" strokeWidth="1.6" />
+          <line x1="10" y1="2" x2="10" y2="24" stroke="#3a2514" strokeWidth="2" />
+          <line x1="17" y1="2" x2="17" y2="24" stroke="#3a2514" strokeWidth="2" />
+          <line x1="24" y1="2" x2="24" y2="24" stroke="#3a2514" strokeWidth="2" />
         </svg>
       );
     case 'rest':
       return (
-        <svg width="32" height="24" viewBox="0 0 34 26">
-          <ellipse cx="17" cy="21" rx="13" ry="3.5" fill="#38bdf8" />
-          <circle cx="11" cy="12" r="6" fill="#16a34a" stroke="#14532d" strokeWidth="1.2" />
-          <circle cx="22" cy="11" r="7" fill="#22c55e" stroke="#14532d" strokeWidth="1.2" />
-          <rect x="21" y="16" width="2.5" height="5" fill="#78350f" />
+        <svg width="32" height="22" viewBox="0 0 38 24">
+          <rect x="3" y="6" width="32" height="12" rx="4" fill="#b91c1c" stroke="#3a2514" strokeWidth="1.5" />
+          <rect x="8" y="8" width="9" height="5" rx="1" fill="#fef3c7" />
+          <rect x="20" y="8" width="9" height="5" rx="1" fill="#fef3c7" />
+          <circle cx="10" cy="19" r="3" fill="#3a2514" />
+          <circle cx="28" cy="19" r="3" fill="#3a2514" />
         </svg>
       );
     case 'express_bus':
       return (
-        <svg width="34" height="22" viewBox="0 0 38 24">
-          <rect x="3" y="4" width="32" height="14" rx="4" fill="#dc2626" stroke="#1e1e1e" strokeWidth="1.5" />
-          <rect x="6" y="7" width="7" height="5" rx="1" fill="#bae6fd" />
-          <rect x="15" y="7" width="7" height="5" rx="1" fill="#bae6fd" />
-          <rect x="24" y="7" width="8" height="5" rx="1" fill="#bae6fd" />
-          <circle cx="10" cy="19" r="3" fill="#1e293b" />
-          <circle cx="28" cy="19" r="3" fill="#1e293b" />
+        <svg width="30" height="22" viewBox="0 0 36 26">
+          <rect x="4" y="4" width="28" height="15" rx="4" fill="#9e2a1c" stroke="#3a2514" strokeWidth="1.5" />
+          <rect x="7" y="7" width="6" height="5" rx="1" fill="#fef3c7" />
+          <rect x="15" y="7" width="6" height="5" rx="1" fill="#fef3c7" />
+          <rect x="23" y="7" width="6" height="5" rx="1" fill="#fef3c7" />
+          <circle cx="10" cy="20" r="2.8" fill="#3a2514" />
+          <circle cx="26" cy="20" r="2.8" fill="#3a2514" />
         </svg>
       );
     default:
       return null;
   }
 };
+
+/** Ornate vintage corner filigree SVG for the golden center */
+const CornerFiligree: React.FC<{ style: React.CSSProperties }> = ({ style }) => (
+  <svg
+    width="34"
+    height="34"
+    viewBox="0 0 36 36"
+    fill="none"
+    style={{ position: 'absolute', pointerEvents: 'none', ...style }}
+  >
+    <path
+      d="M2 2 L18 2 Q10 6 8 12 Q14 10 18 14 Q10 16 6 22 Q2 14 2 2 Z"
+      fill="#9e2a1c"
+      opacity="0.75"
+    />
+    <path
+      d="M2 2 C12 2 22 4 28 10 M2 2 C2 12 4 22 10 28"
+      stroke="#9e2a1c"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+  </svg>
+);
 
 const TileCell: React.FC<{
   tile: TileData;
@@ -227,7 +246,6 @@ const TileCell: React.FC<{
       </div>
     ) : null;
 
-  // Inner-facing color bar + full-length owner ribbon directly underneath it!
   const renderColorAndOwnerBars = () => {
     if (!isProperty || !groupInfo) return null;
 
@@ -245,7 +263,6 @@ const TileCell: React.FC<{
           overflow: 'hidden',
           whiteSpace: 'nowrap',
           textOverflow: 'ellipsis',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35)',
         }}
       >
         {tile.side === 'left' || tile.side === 'right' ? owner.name.slice(0, 5) : owner.name}
@@ -255,16 +272,16 @@ const TileCell: React.FC<{
     if (tile.side === 'bottom') {
       return (
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 }}>
-          <div style={{ height: 12, background: groupInfo.bg, borderBottom: '1px solid #1e1e1e' }} />
-          {owner && <div style={{ width: '100%', height: 16, borderBottom: '1.5px solid #1e1e1e' }}>{ownerRibbon}</div>}
+          <div style={{ height: 12, background: groupInfo.bg, borderBottom: '1px solid #3a2514' }} />
+          {owner && <div style={{ width: '100%', height: 15, borderBottom: '1px solid #3a2514' }}>{ownerRibbon}</div>}
         </div>
       );
     }
     if (tile.side === 'top') {
       return (
         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 2, transform: 'rotate(180deg)' }}>
-          <div style={{ height: 12, background: groupInfo.bg, borderBottom: '1px solid #1e1e1e' }} />
-          {owner && <div style={{ width: '100%', height: 16, borderBottom: '1.5px solid #1e1e1e' }}>{ownerRibbon}</div>}
+          <div style={{ height: 12, background: groupInfo.bg, borderBottom: '1px solid #3a2514' }} />
+          {owner && <div style={{ width: '100%', height: 15, borderBottom: '1px solid #3a2514' }}>{ownerRibbon}</div>}
         </div>
       );
     }
@@ -283,11 +300,11 @@ const TileCell: React.FC<{
           }}
         >
           {owner && (
-            <div style={{ width: 15, background: owner.color, color: '#fff', fontSize: 9.5, fontWeight: 700, writingMode: 'vertical-rl', display: 'flex', alignItems: 'center', justifyContent: 'center', borderLeft: '1px solid #1e1e1e' }}>
+            <div style={{ width: 15, background: owner.color, color: '#fff', fontSize: 9.5, fontWeight: 700, writingMode: 'vertical-rl', display: 'flex', alignItems: 'center', justifyContent: 'center', borderLeft: '1px solid #3a2514' }}>
               {owner.name}
             </div>
           )}
-          <div style={{ width: 12, background: groupInfo.bg, borderLeft: '1px solid #1e1e1e' }} />
+          <div style={{ width: 12, background: groupInfo.bg, borderLeft: '1px solid #3a2514' }} />
         </div>
       );
     }
@@ -305,9 +322,9 @@ const TileCell: React.FC<{
             zIndex: 2,
           }}
         >
-          <div style={{ width: 12, background: groupInfo.bg, borderRight: '1px solid #1e1e1e' }} />
+          <div style={{ width: 12, background: groupInfo.bg, borderRight: '1px solid #3a2514' }} />
           {owner && (
-            <div style={{ width: 15, background: owner.color, color: '#fff', fontSize: 9.5, fontWeight: 700, writingMode: 'vertical-rl', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRight: '1px solid #1e1e1e' }}>
+            <div style={{ width: 15, background: owner.color, color: '#fff', fontSize: 9.5, fontWeight: 700, writingMode: 'vertical-rl', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRight: '1px solid #3a2514' }}>
               {owner.name}
             </div>
           )}
@@ -317,28 +334,24 @@ const TileCell: React.FC<{
     return null;
   };
 
-  let bg = 'linear-gradient(180deg, #fbfaf5 0%, #f0ede0 100%)';
-  if (prop?.mortgaged) bg = 'linear-gradient(180deg, #dcd9cf 0%, #c8c4b8 100%)';
-  else if (tile.type === 'luck') bg = 'linear-gradient(160deg, #56c449 0%, #3a9a2f 100%)';
-  else if (tile.type === 'court') bg = 'linear-gradient(160deg, #ef7e8c 0%, #d45464 100%)';
-  else if (tile.type === 'tax') bg = 'linear-gradient(160deg, #fb923c 0%, #ea580c 100%)';
-  else if (tile.type === 'station') bg = 'linear-gradient(160deg, #fde84e 0%, #e7c81e 100%)';
-  else if (tile.type === 'prison') bg = 'linear-gradient(160deg, #7cc0eb 0%, #5098c9 100%)';
-  else if (tile.type === 'rest') bg = 'linear-gradient(160deg, #74c452 0%, #509a33 100%)';
-  else if (tile.type === 'express_bus') bg = 'linear-gradient(160deg, #f8f6ed 0%, #e6e2d1 100%)';
+  // Classic warm parchment tiles matching the uploaded board
+  const bg = prop?.mortgaged
+    ? '#d9d0b8'
+    : tile.type === 'luck'
+    ? '#f7e9ba'
+    : 'linear-gradient(180deg, #faf3dc 0%, #f1e5bf 100%)';
 
   const padStyle =
     !isProperty
       ? '3px'
       : tile.side === 'bottom'
-      ? `${owner ? 29 : 14}px 2px 3px`
+      ? `${owner ? 28 : 14}px 2px 3px`
       : tile.side === 'top'
-      ? `3px 2px ${owner ? 29 : 14}px`
+      ? `3px 2px ${owner ? 28 : 14}px`
       : tile.side === 'left'
-      ? `3px ${owner ? 29 : 14}px 3px 2px`
-      : `3px 2px 3px ${owner ? 29 : 14}px`;
+      ? `3px ${owner ? 28 : 14}px 3px 2px`
+      : `3px 2px 3px ${owner ? 28 : 14}px`;
 
-  // Outward rotation for tabletop pass-and-play around the tablet
   const contentRotation =
     tile.side === 'top' || tile.id === 7 || tile.id === 17
       ? 'rotate(180deg)'
@@ -358,19 +371,18 @@ const TileCell: React.FC<{
         gridRow: tile.row + 1,
         position: 'relative',
         background: bg,
-        border: '1px solid #262018',
+        border: '1px solid #3a2514',
         padding: padStyle,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 2,
         cursor: 'pointer',
         overflow: 'visible',
         boxShadow:
           playersHere.length > 0
-            ? 'inset 0 2px 0 rgba(255,255,255,0.85), inset 0 -2px 0 rgba(0,0,0,0.12), inset 0 0 0 2px rgba(245, 158, 11, 0.55)'
-            : 'inset 0 2px 0 rgba(255,255,255,0.85), inset 0 -2px 0 rgba(0,0,0,0.1)',
+            ? 'inset 0 1px 0 rgba(255,255,255,0.7), inset 0 0 0 2px #d97706'
+            : 'inset 0 1px 0 rgba(255,255,255,0.7)',
       }}
     >
       {renderColorAndOwnerBars()}
@@ -391,11 +403,10 @@ const TileCell: React.FC<{
         {!isProperty && (
           <span
             style={{
-              fontSize: isCorner ? 14.5 : 14,
+              fontSize: isCorner ? 14 : 13.5,
               fontWeight: 700,
-              color: tile.type === 'rest' ? '#fff' : '#111827',
-              textShadow: tile.type === 'rest' ? '0 1px 2px rgba(0,0,0,0.5)' : 'none',
-              lineHeight: 1.1,
+              color: tile.type === 'luck' ? '#9e2a1c' : '#2b1b0e',
+              lineHeight: 1.08,
               textAlign: 'center',
             }}
           >
@@ -404,7 +415,7 @@ const TileCell: React.FC<{
         )}
 
         {tile.type === 'station' && tile.price && (
-          <span style={{ fontSize: 12.5, fontWeight: 700, color: '#111827' }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#3a2514' }}>
             {owner ? owner.name : `${tile.price} ج`}
           </span>
         )}
@@ -413,10 +424,10 @@ const TileCell: React.FC<{
           <>
             <span
               style={{
-                fontSize: 16,
+                fontSize: 15.5,
                 fontWeight: 700,
-                color: '#0f172a',
-                WebkitTextStroke: '0.35px #0f172a',
+                color: '#2b1b0e',
+                WebkitTextStroke: '0.3px #2b1b0e',
                 lineHeight: 1.08,
                 textAlign: 'center',
                 whiteSpace: 'nowrap',
@@ -427,13 +438,13 @@ const TileCell: React.FC<{
             {tile.price && (
               <span
                 style={{
-                  fontSize: 13,
+                  fontSize: 12.5,
                   fontWeight: 700,
-                  color: prop?.mortgaged ? '#b91c1c' : '#1e293b',
+                  color: prop?.mortgaged ? '#b91c1c' : '#4a311c',
                   whiteSpace: 'nowrap',
                 }}
               >
-                {prop?.mortgaged ? 'مرهونة' : `المبلغ ${tile.price}`}
+                {prop?.mortgaged ? 'مرهونة' : `${tile.price} جنيه`}
               </span>
             )}
             {houseContent && <div style={{ marginTop: 1 }}>{houseContent}</div>}
@@ -498,149 +509,187 @@ export const BoardView: React.FC<BoardViewProps> = ({
         display: 'grid',
         gridTemplateColumns: '1.25fr repeat(9, 1fr) 1.25fr',
         gridTemplateRows: '1.25fr repeat(6, 1fr) 1.25fr',
-        background: '#2b2116',
-        border: '5px solid #2b2116',
-        borderRadius: 14,
-        boxShadow: '0 8px 0 #18120c, 0 22px 48px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.15)',
+        background: '#3a2514',
+        border: '5px solid #3a2514',
+        borderRadius: 12,
+        boxShadow: '0 8px 0 #1f130a, 0 22px 48px rgba(0,0,0,0.65)',
         overflow: 'hidden',
       }}
     >
-      {/* Center Ivory Area with Recessed 2.5D Pit Depth */}
+      {/* Golden Yellow Classic Center — Exact Match to Uploaded Design */}
       <div
         dir="rtl"
         style={{
           gridColumn: '2 / 11',
           gridRow: '2 / 8',
-          background: 'radial-gradient(circle at 50% 42%, #fdfcf7 0%, #f1efe3 75%, #e6e3d3 100%)',
+          background: 'radial-gradient(circle at 50% 48%, #fae064 0%, #f7d348 65%, #eec232 100%)',
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'center',
-          padding: '12px 20px',
-          boxShadow: 'inset 0 6px 18px rgba(0,0,0,0.13), inset 0 0 0 1px rgba(0,0,0,0.08)',
+          justifyContent: 'space-between',
+          padding: '14px 26px',
+          boxShadow: 'inset 0 4px 16px rgba(58, 37, 20, 0.16)',
           overflow: 'hidden',
         }}
       >
+        {/* Ornate Double Red/Brown Inner Border + Corner Filigree */}
         <div
           style={{
             position: 'absolute',
-            inset: 8,
-            border: '1.5px solid #262626',
-            borderRadius: 14,
+            inset: 10,
+            border: '2px solid #9e2a1c',
+            borderRadius: 6,
             pointerEvents: 'none',
           }}
         />
+        <CornerFiligree style={{ top: 10, left: 10 }} />
+        <CornerFiligree style={{ top: 10, right: 10, transform: 'scaleX(-1)' }} />
+        <CornerFiligree style={{ bottom: 10, left: 10, transform: 'scaleY(-1)' }} />
+        <CornerFiligree style={{ bottom: 10, right: 10, transform: 'scale(-1, -1)' }} />
 
-        {/* Top-Right Blue Stacked Deck ("محاكمة") */}
-        <div
-          className={phase === 'awaiting_card' ? 'deck-pulse' : ''}
-          style={{
-            position: 'absolute',
-            top: 16,
-            right: 22,
-            width: 120,
-            height: 74,
-            background: 'linear-gradient(145deg, #38a8e8 0%, #1d7fb8 100%)',
-            border: '1.5px solid #1e1e1e',
-            borderRadius: '14px 4px 14px 14px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#111827',
-            zIndex: 2,
-            boxShadow:
-              '3px 3px 0 #e2e8f0, 4px 4px 0 #1e1e1e, 6px 6px 0 #cbd5e1, 7px 7px 0 #1e1e1e, 0 12px 20px rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45)',
-          }}
-        >
-          <span style={{ fontSize: 13, fontWeight: 900 }}>محاكمة</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <SpecialTileArtwork type="court" />
-            <span style={{ fontSize: 16 }}>💵</span>
+        {/* Top: Bold "بنك الحظ" + "BANK EL HAZ" */}
+        <div style={{ textAlign: 'center', zIndex: 2, marginTop: 2 }}>
+          <div
+            style={{
+              fontSize: 48,
+              fontWeight: 700,
+              color: '#b91c1c',
+              textShadow:
+                '2px 2px 0 #fff8dc, -2px -2px 0 #fff8dc, 2px -2px 0 #fff8dc, -2px 2px 0 #fff8dc, 0 4px 0 #4a1c11',
+              lineHeight: 1.05,
+            }}
+          >
+            بنك الحظ
+          </div>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 700,
+              color: '#4a2c16',
+              letterSpacing: '2px',
+              marginTop: 2,
+            }}
+          >
+            BANK EL HAZ
           </div>
         </div>
 
-        {/* Bottom-Left Green Stacked Deck ("حظك") */}
+        {/* Middle: Left "كارت الحظ" + Domed Bank Building + Right "كارت المحكمة" */}
         <div
-          className={phase === 'awaiting_card' ? 'deck-pulse' : ''}
           style={{
-            position: 'absolute',
-            bottom: 18,
-            left: 22,
-            width: 120,
-            height: 74,
-            background: 'linear-gradient(145deg, #56c449 0%, #38962d 100%)',
-            border: '1.5px solid #1e1e1e',
-            borderRadius: '14px 14px 14px 4px',
+            width: '100%',
+            flex: 1,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: 5,
-            color: '#111827',
+            justifyContent: 'space-around',
+            gap: 12,
             zIndex: 2,
-            boxShadow:
-              '3px 3px 0 #e2e8f0, 4px 4px 0 #1e1e1e, 6px 6px 0 #cbd5e1, 7px 7px 0 #1e1e1e, 0 12px 20px rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45)',
           }}
         >
-          <SpecialTileArtwork type="luck" />
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
-            <span style={{ fontSize: 14, fontWeight: 900 }}>حظك</span>
-            <span style={{ fontSize: 15 }}>💵</span>
+          {/* Right (in RTL): كارت المحكمة */}
+          <div
+            className={phase === 'awaiting_card' ? 'deck-pulse' : ''}
+            style={{
+              width: 110,
+              height: 126,
+              background: '#fbf3d5',
+              border: '2px solid #9e2a1c',
+              borderRadius: 10,
+              padding: 6,
+              boxShadow: '3px 4px 0 #d6c598, 4px 5px 0 #3a2514, 0 10px 18px rgba(0,0,0,0.2)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                border: '1.5px solid #b45309',
+                borderRadius: 6,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                color: '#3a2514',
+              }}
+            >
+              <SpecialTileArtwork type="court" />
+              <span style={{ fontSize: 15, fontWeight: 700, textAlign: 'center', lineHeight: 1.15 }}>
+                كارت
+                <br />
+                المحكمة
+              </span>
+            </div>
           </div>
-        </div>
 
-        {/* Central Bank Building Image + Bold Red "بنك الحظ" */}
-        <div
-          style={{
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: 10,
-            zIndex: 1,
-          }}
-        >
+          {/* Center: Classic Domed Bank Building */}
           <img
-            src="/bank-building.jpg"
+            src="/bank-dome.jpg"
             alt="بنك الحظ"
             style={{
-              width: 250,
-              height: 145,
+              width: 220,
+              height: 150,
               objectFit: 'contain',
               mixBlendMode: 'multiply',
               pointerEvents: 'none',
             }}
           />
 
+          {/* Left (in RTL): كارت الحظ */}
           <div
+            className={phase === 'awaiting_card' ? 'deck-pulse' : ''}
             style={{
-              position: 'absolute',
-              top: '44%',
-              fontSize: 52,
-              fontWeight: 900,
-              color: '#c81e1e',
-              lineHeight: 1,
-              letterSpacing: '-1px',
-              whiteSpace: 'nowrap',
+              width: 110,
+              height: 126,
+              background: '#fbf3d5',
+              border: '2px solid #9e2a1c',
+              borderRadius: 10,
+              padding: 6,
+              boxShadow: '3px 4px 0 #d6c598, 4px 5px 0 #3a2514, 0 10px 18px rgba(0,0,0,0.2)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            بنك الحظ
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                border: '1.5px solid #b45309',
+                borderRadius: 6,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                color: '#9e2a1c',
+              }}
+            >
+              <SpecialTileArtwork type="luck" />
+              <span style={{ fontSize: 15, fontWeight: 700, textAlign: 'center', lineHeight: 1.15 }}>
+                كارت
+                <br />
+                الحظ
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Compact Turn & Dice Strip below the Bank Building */}
+        {/* Bottom: Warm Cream Turn & Dice Bar */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: 14,
-            background: '#ffffff',
-            border: '1.5px solid #1e1e1e',
+            background: '#fbf3d5',
+            border: '2px solid #3a2514',
             borderRadius: 14,
             padding: '7px 16px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+            boxShadow: '0 4px 0 #c9b583, 0 8px 16px rgba(0,0,0,0.22)',
             zIndex: 3,
           }}
         >
@@ -655,14 +704,14 @@ export const BoardView: React.FC<BoardViewProps> = ({
                     height: 11,
                     borderRadius: '50%',
                     background: currentPlayer.color,
-                    border: '1px solid #1e1e1e',
+                    border: '1px solid #3a2514',
                   }}
                 />
-                <span style={{ fontSize: 14.5, fontWeight: 900, color: '#111827' }}>
+                <span style={{ fontSize: 14.5, fontWeight: 700, color: '#2b1b0e' }}>
                   دور {currentPlayer.name} {currentPlayer.inPrison ? '⛓️' : ''}
                 </span>
               </div>
-              <div style={{ fontSize: 12.5, fontWeight: 800, color: '#15803d' }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: '#15803d' }}>
                 {currentPlayer.money} جنيه
               </div>
             </div>
@@ -676,7 +725,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                   className="btn-tactile"
                   style={{
                     padding: '8px 16px',
-                    background: '#c81e1e',
+                    background: '#b91c1c',
                     color: '#fff',
                     fontSize: 14,
                   }}
@@ -691,7 +740,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                     className="btn-tactile"
                     style={{
                       padding: '8px 10px',
-                      background: '#f59e0b',
+                      background: '#d97706',
                       color: '#fff',
                       fontSize: 12,
                     }}
@@ -706,7 +755,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                     className="btn-tactile"
                     style={{
                       padding: '8px 10px',
-                      background: '#16a34a',
+                      background: '#15803d',
                       color: '#fff',
                       fontSize: 12,
                     }}
@@ -718,7 +767,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
             )}
 
             {phase === 'moving' && (
-              <span style={{ fontSize: 13, fontWeight: 800, color: '#475569' }}>جاري التحرك...</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: '#4a311c' }}>جاري التحرك...</span>
             )}
 
             {phase === 'turn_end' && (
@@ -728,7 +777,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                 className="btn-tactile"
                 style={{
                   padding: '8px 16px',
-                  background: '#2563eb',
+                  background: '#1d4ed8',
                   color: '#fff',
                   fontSize: 14,
                 }}
@@ -744,7 +793,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                   disabled={currentPlayer.money < pendingDebt.amount}
                   onClick={onResolveDebt}
                   className="btn-tactile"
-                  style={{ padding: '7px 12px', background: '#16a34a', color: '#fff', fontSize: 12 }}
+                  style={{ padding: '7px 12px', background: '#15803d', color: '#fff', fontSize: 12 }}
                 >
                   سداد {pendingDebt.amount} ج
                 </button>
@@ -762,7 +811,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
         </div>
       </div>
 
-      {/* All 36 Perimeter Tiles */}
+      {/* All 34 Perimeter Tiles */}
       {BOARD_TILES.map((tile) => {
         const prop = properties[tile.id];
         const owner = prop?.ownerId ? players.find((p) => p.id === prop.ownerId) : undefined;
