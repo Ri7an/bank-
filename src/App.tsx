@@ -12,6 +12,7 @@ import {
   applyActiveCard,
   buildHouse,
   buyProperty,
+  cancelAuction,
   createInitialState,
   declareBankruptcy,
   executeTrade,
@@ -24,12 +25,14 @@ import {
   unmortgageProperty,
   useExpressBus,
   useJailCard,
+  winAuction,
 } from './engine/gameLogic';
 import type { GameState, TileData } from './types/game';
 import { sound } from './utils/sound';
 import { BoardView } from './components/BoardView';
 import { SetupScreen } from './components/SetupScreen';
 import {
+  AuctionModal,
   BuyPropertyModal,
   CardModal,
   ExpressBusModal,
@@ -115,6 +118,32 @@ export function App() {
     setTimeout(() => setBannerEvent(null), 1700);
   };
 
+  // Keep tablet screen awake while playing
+  useEffect(() => {
+    let wakeLock: { release: () => Promise<void> } | null = null;
+    const requestWakeLock = async () => {
+      try {
+        const nav = navigator as unknown as {
+          wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+        };
+        if (nav.wakeLock) {
+          wakeLock = await nav.wakeLock.request('screen');
+        }
+      } catch {
+        // WakeLock not supported or denied
+      }
+    };
+    requestWakeLock();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') requestWakeLock();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      wakeLock?.release().catch(() => {});
+    };
+  }, []);
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -152,9 +181,10 @@ export function App() {
 
   const handleStartNew = (
     players: Array<{ name: string; color: string; tokenIcon: string }>,
-    startingMoney: number
+    startingMoney: number,
+    quickMode: boolean
   ) => {
-    const fresh = createInitialState(players, startingMoney);
+    const fresh = createInitialState(players, startingMoney, quickMode);
     setGameState(fresh);
     setHasSavedGame(true);
   };
@@ -210,7 +240,7 @@ export function App() {
 
         return { ...prev, players, logs };
       });
-    }, 155);
+    }, 330);
 
     return () => window.clearTimeout(timer);
   }, [gameState]);
@@ -475,7 +505,9 @@ export function App() {
           const next = advanceTurn(gameState);
           const nextPlayer = next.players[next.currentPlayerIndex];
           const samePlayer = next.currentPlayerIndex === gameState.currentPlayerIndex;
-          if (samePlayer) {
+          if (next.seasonEvent && !gameState.seasonEvent) {
+            triggerBanner('bus', next.seasonEvent.title);
+          } else if (samePlayer) {
             triggerBanner('turn', `🎲 دوبل! العب تاني يا ${nextPlayer.name}`, nextPlayer.color);
           } else {
             triggerBanner('turn', `👤 دور ${nextPlayer.name} دلوقتي!`, nextPlayer.color);
@@ -500,6 +532,31 @@ export function App() {
         }}
       />
 
+      {gameState.seasonEvent && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 12,
+            right: 12,
+            width: 122,
+            background: '#fef08a',
+            border: '2px solid #2c2419',
+            borderRadius: 12,
+            padding: '6px 8px',
+            fontSize: 10.5,
+            fontWeight: 800,
+            textAlign: 'center',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
+            zIndex: 30,
+          }}
+        >
+          <div>{gameState.seasonEvent.title}</div>
+          <div style={{ fontSize: 9.5, color: '#475569' }}>
+            باقي {gameState.seasonEvent.turnsLeft} أدوار
+          </div>
+        </div>
+      )}
+
       {/* Modals */}
       {gameState.phase === 'awaiting_buy' && (
         <BuyPropertyModal
@@ -510,6 +567,18 @@ export function App() {
             setGameState(buyProperty(gameState));
           }}
           onSkip={() => setGameState(skipBuyProperty(gameState))}
+        />
+      )}
+
+      {gameState.phase === 'awaiting_auction' && (
+        <AuctionModal
+          tile={currentTile}
+          state={gameState}
+          onWin={(winnerId, amount) => {
+            sound.playCash();
+            setGameState(winAuction(gameState, winnerId, amount));
+          }}
+          onCancel={() => setGameState(cancelAuction(gameState))}
         />
       )}
 

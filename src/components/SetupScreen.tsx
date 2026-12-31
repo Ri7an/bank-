@@ -6,7 +6,8 @@ interface SetupScreenProps {
   onResumeSaved: () => void;
   onStartNew: (
     players: Array<{ name: string; color: string; tokenIcon: string }>,
-    startingMoney: number
+    startingMoney: number,
+    quickMode: boolean
   ) => void;
 }
 
@@ -15,15 +16,16 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   onResumeSaved,
   onStartNew,
 }) => {
-  const [playerCount, setPlayerCount] = useState(3);
+  const [playerCount, setPlayerCount] = useState(2);
   const [startingMoney, setStartingMoney] = useState(1500);
+  const [quickMode, setQuickMode] = useState(false);
   const [names, setNames] = useState<string[]>([
-    'أحمد',
+    'محمد',
+    'منار',
     'سارة',
     'كريم',
     'مريم',
     'يوسف',
-    'نور',
   ]);
 
   const handleStart = () => {
@@ -32,7 +34,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       color: TOKEN_PRESETS[idx].color,
       tokenIcon: TOKEN_PRESETS[idx].icon,
     }));
-    onStartNew(configs, startingMoney);
+    onStartNew(configs, startingMoney, quickMode);
   };
 
   return (
@@ -228,6 +230,35 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               </div>
             );
           })}
+        </div>
+
+        {/* Quick Mode toggle */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            background: quickMode ? '#fef08a' : 'rgba(255,255,255,0.6)',
+            border: '2px solid #2c2419',
+            borderRadius: 12,
+            padding: '8px 14px',
+            marginBottom: 14,
+            cursor: 'pointer',
+          }}
+          onClick={() => setQuickMode(!quickMode)}
+        >
+          <div>
+            <div style={{ fontWeight: 900, fontSize: 14 }}>⚡ الوضع السريع (Quick Mode)</div>
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: '#4a3d2a' }}>
+              توزيع أرضين عشوائيتين لكل لاعب من البداية لتسخين اللعب فوراً
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={quickMode}
+            onChange={(e) => setQuickMode(e.target.checked)}
+            style={{ width: 20, height: 20, accentColor: '#dc2626' }}
+          />
         </div>
 
         <button

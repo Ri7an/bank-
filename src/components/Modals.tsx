@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { BOARD_TILES, EXPRESS_BUS_FARE, GROUP_COLORS } from '../data/boardData';
+import { BOARD_TILES, EXPRESS_BUS_FARE, getGroupTiles, GROUP_COLORS } from '../data/boardData';
 import {
   calculateRent,
   canBuildHouse,
+  getEffectiveHouseCost,
   ownsFullGroup,
 } from '../engine/gameLogic';
 import type { GameCard, GameState, Player, TileData, TradeOffer } from '../types/game';
@@ -43,6 +44,163 @@ const ModalBackdrop: React.FC<{ children: React.ReactNode; onClose?: () => void 
     </div>
   </div>
 );
+
+export const AuctionModal: React.FC<{
+  tile: TileData;
+  state: GameState;
+  onWin: (winnerId: string, amount: number) => void;
+  onCancel: () => void;
+}> = ({ tile, state, onWin, onCancel }) => {
+  const activePlayers = state.players.filter((p) => !p.bankrupt);
+  const startPrice = Math.max(20, Math.floor((tile.price ?? 100) * 0.35));
+  const [highestBid, setHighestBid] = useState(0);
+  const [highestBidderId, setHighestBidderId] = useState<string | null>(null);
+  const [passedIds, setPassedIds] = useState<string[]>([]);
+
+  const remainingBidders = activePlayers.filter((p) => !passedIds.includes(p.id));
+  const highestBidder = highestBidderId
+    ? activePlayers.find((p) => p.id === highestBidderId)
+    : null;
+  const groupInfo = tile.group ? GROUP_COLORS[tile.group] : null;
+
+  const placeBid = (player: Player, step: number) => {
+    const nextBid = highestBid === 0 ? startPrice : highestBid + step;
+    if (player.money < nextBid) return;
+    setHighestBid(nextBid);
+    setHighestBidderId(player.id);
+  };
+
+  const passPlayer = (playerId: string) => {
+    const nextPassed = [...passedIds, playerId];
+    const stillIn = activePlayers.filter((p) => !nextPassed.includes(p.id));
+    if (stillIn.length === 1 && highestBidderId && stillIn[0].id === highestBidderId) {
+      onWin(highestBidderId, highestBid);
+      return;
+    }
+    if (stillIn.length === 0) {
+      onCancel();
+      return;
+    }
+    setPassedIds(nextPassed);
+  };
+
+  return (
+    <ModalBackdrop>
+      <div
+        style={{
+          background: groupInfo ? groupInfo.bg : '#dc2626',
+          color: groupInfo?.text ?? '#fff',
+          padding: '10px 14px',
+          borderRadius: 10,
+          border: '2px solid #1e293b',
+          textAlign: 'center',
+          marginBottom: 10,
+        }}
+      >
+        <div style={{ fontSize: 12, fontWeight: 700 }}>🔨 مزاد علني على</div>
+        <div style={{ fontSize: 20, fontWeight: 900 }}>{tile.name} (سعرها الأصلي {tile.price} ج)</div>
+      </div>
+
+      <div
+        style={{
+          background: '#fffdf5',
+          border: '2px solid #2c2419',
+          borderRadius: 10,
+          padding: '8px 12px',
+          marginBottom: 10,
+          textAlign: 'center',
+        }}
+      >
+        {highestBidder ? (
+          <div style={{ fontSize: 15, fontWeight: 900, color: '#15803d' }}>
+            أعلى عرض: {highestBid} جنيه من {highestBidder.name}
+          </div>
+        ) : (
+          <div style={{ fontSize: 14, fontWeight: 800, color: '#475569' }}>
+            المزاد يبدأ من {startPrice} جنيه — مين يفتح الباب؟
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginBottom: 12 }}>
+        {remainingBidders.map((p) => {
+          const isLeader = p.id === highestBidderId;
+          const next20 = highestBid === 0 ? startPrice : highestBid + 20;
+          const next50 = highestBid === 0 ? startPrice + 30 : highestBid + 50;
+          return (
+            <div
+              key={p.id}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: isLeader ? '#dcfce7' : '#fffdf5',
+                border: isLeader ? '2px solid #16a34a' : '1.5px solid #cbd5e1',
+                borderRadius: 10,
+                padding: '6px 8px',
+                gap: 6,
+              }}
+            >
+              <div style={{ fontSize: 13, fontWeight: 900 }}>
+                <span style={{ color: p.color }}>●</span> {p.name} ({p.money} ج)
+              </div>
+              <div style={{ display: 'flex', gap: 4 }}>
+                <button
+                  type="button"
+                  disabled={isLeader || p.money < next20}
+                  onClick={() => placeBid(p, 20)}
+                  className="btn-tactile"
+                  style={{ padding: '4px 8px', background: '#16a34a', color: '#fff', fontSize: 11.5 }}
+                >
+                  {highestBid === 0 ? `${next20} ج` : '+20'}
+                </button>
+                <button
+                  type="button"
+                  disabled={isLeader || p.money < next50}
+                  onClick={() => placeBid(p, 50)}
+                  className="btn-tactile"
+                  style={{ padding: '4px 8px', background: '#2563eb', color: '#fff', fontSize: 11.5 }}
+                >
+                  {highestBid === 0 ? `${next50} ج` : '+50'}
+                </button>
+                <button
+                  type="button"
+                  disabled={isLeader}
+                  onClick={() => passPlayer(p.id)}
+                  className="btn-tactile"
+                  style={{ padding: '4px 8px', background: '#e2e8f0', color: '#1f1a14', fontSize: 11.5 }}
+                >
+                  انسحاب
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        {highestBidder && (
+          <button
+            type="button"
+            onClick={() => onWin(highestBidder.id, highestBid)}
+            className="btn-tactile"
+            style={{ flex: 1, padding: '10px 0', background: '#16a34a', color: '#fff', fontSize: 14 }}
+          >
+            🔨 ترسية لـ {highestBidder.name} ({highestBid} ج)
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onCancel}
+          className="btn-tactile"
+          style={{ flex: 1, padding: '10px 0', background: '#e2e8f0', color: '#1f1a14', fontSize: 14 }}
+        >
+          إلغاء المزاد
+        </button>
+      </div>
+    </ModalBackdrop>
+  );
+};
 
 export const BuyPropertyModal: React.FC<{
   tile: TileData;
@@ -279,7 +437,12 @@ export const PropertiesModal: React.FC<{
             const groupInfo = tile.group ? GROUP_COLORS[tile.group] : null;
             const fullGroup = tile.group ? ownsFullGroup(state.properties, player.id, tile.group) : false;
             const buildable = canBuildHouse(state, player.id, tile.id);
+            const houseCost = getEffectiveHouseCost(tile, state.seasonEvent);
             const unmortgageCost = tile.price ? Math.ceil(tile.price * 0.55) : 0;
+            const missingInGroup =
+              tile.group && !fullGroup
+                ? getGroupTiles(tile.group).filter((gt) => state.properties[gt.id]?.ownerId !== player.id)
+                : [];
 
             return (
               <div
@@ -317,8 +480,20 @@ export const PropertiesModal: React.FC<{
                         ? `🏠 ${prop.houses} بيوت`
                         : fullGroup
                         ? '✨ مجموعة كاملة (جاهزة للبناء)'
-                        : `إيجار: ${calculateRent(tile, state.properties)} ج`}
+                        : `إيجار: ${calculateRent(tile, state.properties, state.seasonEvent)} ج`}
                     </div>
+                    {missingInGroup.length > 0 && (
+                      <div style={{ fontSize: 10.5, color: '#b45309', fontWeight: 700 }}>
+                        فاضلك:{' '}
+                        {missingInGroup
+                          .map((m) => {
+                            const oId = state.properties[m.id]?.ownerId;
+                            const o = oId ? state.players.find((p) => p.id === oId) : null;
+                            return `${m.name} (${o ? `مع ${o.name}` : 'متاحة'})`;
+                          })
+                          .join('، ')}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -332,7 +507,7 @@ export const PropertiesModal: React.FC<{
                         className="btn-tactile"
                         style={{ padding: '4px 8px', fontSize: 11, background: '#16a34a', color: '#fff' }}
                       >
-                        + بناء ({tile.houseCost} ج)
+                        + بناء ({houseCost} ج)
                       </button>
                       {prop.houses > 0 && (
                         <button

@@ -81,11 +81,20 @@ export type TurnPhase =
   | 'ready_to_roll'
   | 'moving'
   | 'awaiting_buy'
+  | 'awaiting_auction'
   | 'awaiting_card'
   | 'awaiting_bus_choice'
   | 'awaiting_debt_resolution'
   | 'turn_end'
   | 'game_over';
+
+export type SeasonEventType = 'tourism_boom' | 'half_build' | 'tax_free';
+
+export interface SeasonEvent {
+  type: SeasonEventType;
+  title: string;
+  turnsLeft: number;
+}
 
 export interface LogEntry {
   id: string;
@@ -116,4 +125,5 @@ export interface GameState {
   logs: LogEntry[];
   winnerId: string | null;
   turnNumber: number;
+  seasonEvent: SeasonEvent | null;
 }

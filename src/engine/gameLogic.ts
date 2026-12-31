@@ -16,6 +16,7 @@ import type {
   LogEntry,
   Player,
   PropertyState,
+  SeasonEvent,
   TileData,
   TradeOffer,
 } from '../types/game';
@@ -44,7 +45,8 @@ export function addLog(logs: LogEntry[], text: string, type: LogEntry['type'] = 
 
 export function createInitialState(
   playerConfigs: Array<{ name: string; color: string; tokenIcon: string }>,
-  startingMoney: number
+  startingMoney: number,
+  quickMode = false
 ): GameState {
   const players: Player[] = playerConfigs.map((cfg, idx) => ({
     id: `p-${idx + 1}`,
@@ -72,6 +74,22 @@ export function createInitialState(
     }
   }
 
+  let initialLog = `بدأت اللعبة بمشاركة ${players.length} لاعبين! دور ${players[0].name}.`;
+  if (quickMode) {
+    const availableIds = BOARD_TILES.filter((t) => t.type === 'property').map((t) => t.id);
+    for (let i = availableIds.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [availableIds[i], availableIds[j]] = [availableIds[j], availableIds[i]];
+    }
+    players.forEach((p) => {
+      for (let k = 0; k < 2 && availableIds.length > 0; k++) {
+        const tid = availableIds.pop()!;
+        properties[tid].ownerId = p.id;
+      }
+    });
+    initialLog = `⚡ بدأ الوضع السريع! كل لاعب استلم أرضين عشوائيتين. دور ${players[0].name}.`;
+  }
+
   return {
     started: true,
     players,
@@ -82,9 +100,10 @@ export function createInitialState(
     phase: 'ready_to_roll',
     activeCard: null,
     pendingDebt: null,
-    logs: [makeLog(`بدأت اللعبة بمشاركة ${players.length} لاعبين! دور ${players[0].name}.`, 'success')],
+    logs: [makeLog(initialLog, 'success')],
     winnerId: null,
     turnNumber: 1,
+    seasonEvent: null,
   };
 }
 
@@ -98,19 +117,27 @@ export function ownsFullGroup(
   return groupTiles.every((t) => properties[t.id]?.ownerId === playerId);
 }
 
-export function calculateRent(tile: TileData, properties: Record<number, PropertyState>): number {
+export function calculateRent(
+  tile: TileData,
+  properties: Record<number, PropertyState>,
+  seasonEvent?: SeasonEvent | null
+): number {
   const prop = properties[tile.id];
   if (!prop || !prop.ownerId || prop.mortgaged || !tile.rents) return 0;
 
+  let rent = 0;
   if (tile.type === 'station') {
-    return tile.rents[0];
+    rent = tile.rents[0];
+  } else if (prop.houses === 0 && tile.group && ownsFullGroup(properties, prop.ownerId, tile.group)) {
+    rent = tile.rents[0] * 2;
+  } else {
+    rent = tile.rents[Math.min(prop.houses, 5)];
   }
 
-  if (prop.houses === 0 && tile.group && ownsFullGroup(properties, prop.ownerId, tile.group)) {
-    return tile.rents[0] * 2;
+  if (seasonEvent?.type === 'tourism_boom' && (tile.id === 21 || tile.id === 27)) {
+    rent *= 2;
   }
-
-  return tile.rents[Math.min(prop.houses, 5)];
+  return rent;
 }
 
 export function drawRandomCard(deck: 'luck' | 'court'): GameCard {
@@ -238,6 +265,13 @@ export function resolveLanding(state: GameState, tileId: number): GameState {
   }
 
   if (tile.type === 'tax') {
+    if (state.seasonEvent?.type === 'tax_free') {
+      return {
+        ...state,
+        phase: 'turn_end',
+        logs: addLog(logs, `🎉 إعفاء ضريبي! ${current.name} مدفعش ضرائب!`, 'success'),
+      };
+    }
     const taxAmount = (Math.floor(Math.random() * 16) + 5) * 10; // 50..200 جنيه
     const nextState = chargePlayer(state, current.id, taxAmount, null, 'ضرائب');
     if (nextState.phase === 'awaiting_debt_resolution') {
@@ -299,7 +333,7 @@ export function resolveLanding(state: GameState, tileId: number): GameState {
       return { ...stateWithLand, phase: 'turn_end' };
     }
 
-    const rent = calculateRent(tile, updatedProperties);
+    const rent = calculateRent(tile, updatedProperties, state.seasonEvent);
     updatedProperties[tile.id] = {
       ...prop,
       earnedMoney: (prop.earnedMoney ?? 0) + rent,
@@ -351,10 +385,58 @@ export function buyProperty(state: GameState): GameState {
 export function skipBuyProperty(state: GameState): GameState {
   const current = state.players[state.currentPlayerIndex];
   const tile = BOARD_TILES[current.position];
+  const activeCount = state.players.filter((p) => !p.bankrupt).length;
+  if (activeCount >= 2) {
+    return {
+      ...state,
+      phase: 'awaiting_auction',
+      logs: addLog(state.logs, `${current.name} تجاهل ${tile.name} — بدأ المزاد العلني!`, 'info'),
+    };
+  }
   return {
     ...state,
     phase: 'turn_end',
     logs: addLog(state.logs, `${current.name} قرر ما يشتريش ${tile.name}.`, 'info'),
+  };
+}
+
+export function winAuction(state: GameState, winnerId: string, bidAmount: number): GameState {
+  const current = state.players[state.currentPlayerIndex];
+  const tile = BOARD_TILES[current.position];
+  const players = state.players.map((p) =>
+    p.id === winnerId ? { ...p, money: p.money - bidAmount } : p
+  );
+  const winner = players.find((p) => p.id === winnerId);
+  if (!winner || winner.money < 0) return state;
+
+  const properties = {
+    ...state.properties,
+    [tile.id]: {
+      ...state.properties[tile.id],
+      ownerId: winnerId,
+    },
+  };
+
+  return {
+    ...state,
+    players,
+    properties,
+    phase: 'turn_end',
+    logs: addLog(
+      state.logs,
+      `🔨 مبروك! ${winner.name} كسب مزاد ${tile.name} بمبلغ ${bidAmount} جنيه!`,
+      'success'
+    ),
+  };
+}
+
+export function cancelAuction(state: GameState): GameState {
+  const current = state.players[state.currentPlayerIndex];
+  const tile = BOARD_TILES[current.position];
+  return {
+    ...state,
+    phase: 'turn_end',
+    logs: addLog(state.logs, `محدش دخل مزاد ${tile.name} — فضلت ملك البنك.`, 'info'),
   };
 }
 
@@ -535,13 +617,19 @@ export function useJailCard(state: GameState): GameState {
   };
 }
 
+export function getEffectiveHouseCost(tile: TileData, seasonEvent?: SeasonEvent | null): number {
+  const base = tile.houseCost ?? 0;
+  return seasonEvent?.type === 'half_build' ? Math.floor(base / 2) : base;
+}
+
 export function canBuildHouse(state: GameState, playerId: string, tileId: number): boolean {
   const tile = BOARD_TILES[tileId];
   const prop = state.properties[tileId];
   const player = state.players.find((p) => p.id === playerId);
   if (!tile || tile.type !== 'property' || !tile.group || !tile.houseCost || !prop || !player) return false;
   if (prop.ownerId !== playerId || prop.mortgaged || prop.houses >= 5) return false;
-  if (player.money < tile.houseCost) return false;
+  const cost = getEffectiveHouseCost(tile, state.seasonEvent);
+  if (player.money < cost) return false;
   if (!ownsFullGroup(state.properties, playerId, tile.group)) return false;
 
   const groupTiles = getGroupTiles(tile.group);
@@ -555,7 +643,7 @@ export function buildHouse(state: GameState, tileId: number): GameState {
   if (!canBuildHouse(state, current.id, tileId)) return state;
 
   const tile = BOARD_TILES[tileId];
-  const cost = tile.houseCost!;
+  const cost = getEffectiveHouseCost(tile, state.seasonEvent);
   const players = state.players.map((p) => (p.id === current.id ? { ...p, money: p.money - cost } : p));
   const newHouses = state.properties[tileId].houses + 1;
   const properties = {
@@ -773,12 +861,31 @@ export function advanceTurn(state: GameState): GameState {
   }
 
   const nextPlayer = state.players[nextIdx];
+  const nextTurnNum = state.turnNumber + 1;
+  let seasonEvent: SeasonEvent | null = state.seasonEvent
+    ? state.seasonEvent.turnsLeft > 1
+      ? { ...state.seasonEvent, turnsLeft: state.seasonEvent.turnsLeft - 1 }
+      : null
+    : null;
+  let logs = addLog(state.logs, `دور ${nextPlayer.name}.`, 'info');
+
+  if (!seasonEvent && nextTurnNum % 10 === 0) {
+    const pool: SeasonEvent[] = [
+      { type: 'tourism_boom', title: '🌴 موسم سياحي: إيجار الأقصر وأسوان الضعف!', turnsLeft: 3 },
+      { type: 'half_build', title: '🏗️ تخفيضات المقاولات: بناء الجراجات بنص السعر!', turnsLeft: 3 },
+      { type: 'tax_free', title: '🎉 إعفاء ضريبي مؤقت: مفيش ضرائب!', turnsLeft: 3 },
+    ];
+    seasonEvent = pool[Math.floor(Math.random() * pool.length)];
+    logs = addLog(logs, `✨ حدث الموسم: ${seasonEvent.title}`, 'card');
+  }
+
   return {
     ...state,
     currentPlayerIndex: nextIdx,
     doublesCount: 0,
     phase: 'ready_to_roll',
-    turnNumber: state.turnNumber + 1,
-    logs: addLog(state.logs, `دور ${nextPlayer.name}.`, 'info'),
+    turnNumber: nextTurnNum,
+    seasonEvent,
+    logs,
   };
 }
