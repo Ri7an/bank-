@@ -55,6 +55,7 @@ export interface Player {
   prisonTurns: number;
   getOutOfJailCards: number;
   bankrupt: boolean;
+  laps: number;
 }
 
 export type CardDeckType = 'luck' | 'court';

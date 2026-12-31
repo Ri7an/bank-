@@ -59,6 +59,7 @@ export function createInitialState(
     prisonTurns: 0,
     getOutOfJailCards: 0,
     bankrupt: false,
+    laps: 0,
   }));
 
   const properties: Record<number, PropertyState> = {};
@@ -228,10 +229,13 @@ export function resolveLanding(state: GameState, tileId: number): GameState {
   }
 
   if (tile.type === 'rest') {
+    const nextState = chargePlayer(state, current.id, 50, null, 'رسوم دخول نادي الحظ');
+    if (nextState.phase === 'awaiting_debt_resolution') {
+      return nextState;
+    }
     return {
-      ...state,
+      ...nextState,
       phase: 'turn_end',
-      logs: addLog(logs, `${current.name} في الاستراحة — دور هادئ!`, 'info'),
     };
   }
 

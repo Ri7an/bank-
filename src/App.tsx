@@ -212,10 +212,29 @@ export function App() {
         let logs = prev.logs;
 
         if (nextPos === 0) {
-          mover.money += START_SALARY;
+          mover.laps = (mover.laps ?? 0) + 1;
+          const isLapBonus = mover.laps > 0 && mover.laps % 3 === 0;
+          const bonus = isLapBonus ? 150 : 0;
+          mover.money += START_SALARY + bonus;
           sound.playCash();
-          triggerBanner('start', `💵 +${START_SALARY} جنيه! ${mover.name} عدّى على البداية`);
-          logs = addLog(logs, `${mover.name} عدى على البداية وقبض ${START_SALARY} جنيه!`, 'money');
+          if (isLapBonus) {
+            triggerBanner(
+              'start',
+              `🏆 ${mover.name} كمل ${mover.laps} لفات! +${START_SALARY + bonus} جنيه`
+            );
+            logs = addLog(
+              logs,
+              `🏆 ${mover.name} كمل ${mover.laps} لفات وقبض ${START_SALARY} + بونص ${bonus} جنيه!`,
+              'success'
+            );
+          } else {
+            triggerBanner('start', `💵 +${START_SALARY} جنيه! ${mover.name} عدّى على البداية`);
+            logs = addLog(
+              logs,
+              `${mover.name} عدى على البداية (لفة ${mover.laps}) وقبض ${START_SALARY} جنيه!`,
+              'money'
+            );
+          }
         }
         mover.position = nextPos;
 
@@ -230,6 +249,10 @@ export function App() {
           if (landedTile.type === 'tax') {
             sound.playPay();
             triggerBanner('prison', '💸 ضرائب عشوائية!');
+          }
+          if (landedTile.type === 'rest') {
+            sound.playPay();
+            triggerBanner('prison', '🌳 نادي الحظ: رسوم 50 جنيه!');
           }
           if (landed.players[landed.currentPlayerIndex].inPrison) {
             sound.playPrison();
